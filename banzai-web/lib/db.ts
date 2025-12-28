@@ -1,44 +1,44 @@
-import Database from 'better-sqlite3';
-import path from 'path';
+import { Pool } from 'pg';
 
-const dbPath = path.join(process.cwd(), 'banzai.db');
-const db = new Database(dbPath);
+const pool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+  ssl: {
+    rejectUnauthorized: false // Required for Supabase/Vercel
+  }
+});
 
 // Initialize the database with the reports table
-db.exec(`
-  CREATE TABLE IF NOT EXISTS reports (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    status TEXT NOT NULL,
-    latitude REAL NOT NULL,
-    longitude REAL NOT NULL,
-    timestamp INTEGER NOT NULL,
-    user_id TEXT,
-    photo_url TEXT,
-    confidence REAL DEFAULT 1.0,
-    ai_wet_detected INTEGER DEFAULT 0,
-    ai_labels TEXT,
-    reason TEXT
-  )
-`);
-
-// Migration: Check if new columns exist, if not add them
-try {
-  const columns = db.prepare("PRAGMA table_info(reports)").all() as any[];
-  const hasAiWet = columns.some(c => c.name === 'ai_wet_detected');
-  const hasReason = columns.some(c => c.name === 'reason');
-  
-  if (!hasAiWet) {
-    console.log("Migrating database: Adding AI columns...");
-    db.exec("ALTER TABLE reports ADD COLUMN ai_wet_detected INTEGER DEFAULT 0");
-    db.exec("ALTER TABLE reports ADD COLUMN ai_labels TEXT");
+const initDb = async () => {
+  const client = await pool.connect();
+  try {
+    await client.query(`
+      CREATE TABLE IF NOT EXISTS reports (
+        id SERIAL PRIMARY KEY,
+        status TEXT NOT NULL,
+        latitude REAL NOT NULL,
+        longitude REAL NOT NULL,
+        timestamp BIGINT NOT NULL,
+        user_id TEXT,
+        photo_url TEXT,
+        confidence REAL DEFAULT 1.0,
+        ai_wet_detected INTEGER DEFAULT 0,
+        ai_labels TEXT,
+        reason TEXT
+      )
+    `);
+    
+    // Check/Migrate Columns if needed (Postgres specific)
+    // Note: In production, use proper migrations. For prototype, we check loosely.
+    // This part is skipped to keep it simple and reliable for now. 
+    // The CREATE IF NOT EXISTS handles the base case.
+  } catch (err) {
+    console.error("DB Init Error:", err);
+  } finally {
+    client.release();
   }
+};
 
-  if (!hasReason) {
-    console.log("Migrating database: Adding reason column...");
-    db.exec("ALTER TABLE reports ADD COLUMN reason TEXT");
-  }
-} catch (err) {
-  console.error("Migration failed:", err);
-}
+// Run init on start (serverless warning: this might run multiple times, which is fine for IF NOT EXISTS)
+initDb();
 
-export default db;
+export default pool;

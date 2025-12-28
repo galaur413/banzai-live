@@ -34,22 +34,22 @@ export async function POST(request: Request) {
     // Cap confidence
     confidence = Math.min(1.0, confidence);
 
-    const stmt = db.prepare(`
-      INSERT INTO reports (status, latitude, longitude, timestamp, user_id, confidence, photo_url, ai_wet_detected, ai_labels, reason)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `);
-
-    stmt.run(
-      status, 
-      latitude, 
-      longitude, 
-      Date.now(), 
-      userId || 'anon', 
-      confidence, 
-      photoData || null,
-      aiWetDetected ? 1 : 0,
-      JSON.stringify(aiLabels || []),
-      contradictionReason || null
+    // Postgres Insert
+    await db.query(
+      `INSERT INTO reports (status, latitude, longitude, timestamp, user_id, confidence, photo_url, ai_wet_detected, ai_labels, reason)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
+      [
+        status, 
+        latitude, 
+        longitude, 
+        Date.now(), 
+        userId || 'anon', 
+        confidence, 
+        photoData || null,
+        aiWetDetected ? 1 : 0,
+        JSON.stringify(aiLabels || []),
+        contradictionReason || null
+      ]
     );
 
     return NextResponse.json({ 

@@ -13,8 +13,8 @@ export async function GET() {
     const now = Date.now();
     const since = now - REPORT_WINDOW_MS;
     
-    const stmt = db.prepare('SELECT * FROM reports WHERE timestamp > ? ORDER BY timestamp DESC');
-    const reports = stmt.all(since) as any[];
+    const res = await db.query('SELECT * FROM reports WHERE timestamp > $1 ORDER BY timestamp DESC', [since]);
+    const reports = res.rows as any[];
 
     // 3. Calculate "Skateability" Score
     let totalWeight = 0;
