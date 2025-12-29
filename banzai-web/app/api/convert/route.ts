@@ -127,6 +127,7 @@ export async function POST(request: Request) {
     }
 
     const resizedBuffer = await image
+      .rotate() // Auto-rotate based on EXIF
       .resize(800, 600, { fit: 'inside' })
       .toFormat('jpeg', { quality: 80 })
       .toBuffer();
