@@ -90,7 +90,7 @@ export function VisualProof({ latestReport }: { latestReport: any }) {
         <img 
           src={latestReport.photo_url} 
           alt="Latest condition proof" 
-          className="w-full h-auto max-h-[500px] object-contain grayscale hover:grayscale-0 transition-all duration-500"
+          className="w-full h-auto max-h-[500px] object-contain"
         />
       </div>
 
