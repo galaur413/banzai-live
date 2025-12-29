@@ -106,11 +106,28 @@ export function ReportModal({ onClose, onReportSuccess }: { onClose: () => void,
           return;
         }
       } else {
-        setDebugMsg("No Date Metadata Found in this image.");
-        setError("Cannot verify photo age (no metadata). Please take a fresh photo."); 
-        e.target.value = ''; 
-        setIsProcessing(false);
-        return; 
+        // Fallback: Check file.lastModified (common for direct camera captures or fresh downloads)
+        const lastMod = file.lastModified;
+        if (lastMod) {
+           const photoDate = new Date(lastMod);
+           const now = new Date();
+           const diffMinutes = (now.getTime() - photoDate.getTime()) / (1000 * 60);
+           
+           setDebugMsg(`No EXIF. Using File Date: ${Math.round(diffMinutes)} mins ago`);
+           
+           if (diffMinutes > 30) {
+             setError(`Photo file is ${Math.round(diffMinutes)} mins old! Must be < 30.`);
+             e.target.value = ''; 
+             setIsProcessing(false);
+             return;
+           }
+        } else {
+          setDebugMsg("No Date Metadata Found in this image.");
+          setError("Cannot verify photo age (no metadata). Please take a fresh photo."); 
+          e.target.value = ''; 
+          setIsProcessing(false);
+          return; 
+        }
       }
 
       // 2. Prepare for processing
@@ -252,8 +269,9 @@ export function ReportModal({ onClose, onReportSuccess }: { onClose: () => void,
         onReportSuccess();
         onClose();
       }, 2000);
-    } catch (err) {
-      setError("Failed to submit report. Try again.");
+    } catch (err: any) {
+      console.error(err);
+      setError(`Failed to submit: ${err.response?.data?.error || err.message}`);
       setStep('form');
     }
   };
@@ -325,7 +343,6 @@ export function ReportModal({ onClose, onReportSuccess }: { onClose: () => void,
                 <input 
                   type="file" 
                   accept="image/*" 
-                  capture="environment" 
                   className="hidden" 
                   ref={fileInputRef}
                   onChange={handlePhotoUpload}
