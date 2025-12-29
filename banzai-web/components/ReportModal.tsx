@@ -133,90 +133,60 @@ export function ReportModal({ onClose, onReportSuccess }: { onClose: () => void,
       // 2. Prepare for processing
       let imageBlob: Blob | File = file;
 
-      // 3. Convert HEIC if needed
+      // 3. Client-Side HEIC Conversion (Optimization)
       if (file.type === "image/heic" || file.name.toLowerCase().endsWith('.heic')) {
         setDebugMsg("Converting HEIC...");
-        console.log("Step 2: HEIC detected. Attempting client-side conversion...");
-        
         try {
-          // Try Client-Side First (Fastest)
           const heicModule = await import('heic2any');
-          // @ts-ignore - handling different module export structures
+          // @ts-ignore
           const heic2any = heicModule.default || heicModule;
-
-          // Ensure clean blob from buffer to avoid browser file handling quirks
           const arrayBuffer = await file.arrayBuffer();
           const cleanBlob = new Blob([arrayBuffer], { type: 'image/heic' });
-          
-          const convertedBlob = await heic2any({
-            blob: cleanBlob,
-            toType: "image/jpeg",
-            quality: 0.8
-          });
-          
+          const convertedBlob = await heic2any({ blob: cleanBlob, toType: "image/jpeg", quality: 0.8 });
           imageBlob = Array.isArray(convertedBlob) ? convertedBlob[0] : convertedBlob;
-          setDebugMsg("Client-side HEIC conversion success.");
-        } catch (heicErr: any) {
-           console.warn("Client-side conversion failed, switching to server-side fallback:", heicErr.message);
-           setDebugMsg("Optimizing image on server...");
-
-           // Fallback: Server-Side Conversion
-           try {
-             const formData = new FormData();
-             formData.append('file', file);
-             
-             const res = await axios.post('/api/convert', formData, {
-               headers: { 'Content-Type': 'multipart/form-data' }
-             });
-
-             if (res.data.success) {
-               setDebugMsg("Server success! Analyzing...");
-               
-               // Use the server-resized image directly (no need to resize again)
-               setPhoto(res.data.image); 
-               
-               // Check Analysis
-               const result = res.data.analysis;
-               setAnalysis(result);
-
-               if (result && !result.isValid) {
-                 setError(`❌ REJECTED: ${result.reason}`);
-                 setIsBlocked(true);
-                 setDebugMsg("AI check failed. Submission blocked.");
-                 setStep('photo'); // Stay on photo step to retry
-                 setIsProcessing(false);
-                 return;
-               } else {
-                 setIsBlocked(false);
-                 setError(null);
-                 const labels = result?.debug?.labels?.join(', ');
-                 setDebugMsg(`Valid Photo. AI saw: ${labels}`);
-               }
-
-               setStep('form');
-               setIsProcessing(false);
-               return; 
-             } else {
-               throw new Error("Server conversion reported failure");
-             }
-           } catch (serverErr: any) {
-             console.error("Server-side conversion failed:", serverErr);
-             setDebugMsg("All conversion methods failed. Trying native...");
-             // Last Resort: Pass original file (Safari might handle it)
-           }
+          setDebugMsg("HEIC converted. verifying...");
+        } catch (e: any) {
+          console.warn("Client HEIC failed, sending original to server.");
+          setDebugMsg("Client conv failed. Sending to server...");
         }
-      } else {
-        console.log("Step 2: Standard image format.");
       }
 
-      // 4. Resize/Compress
-      setDebugMsg("Compressing image...");
-      console.log("Step 3: Resizing image...");
-      const resizedBase64 = await resizeImage(imageBlob);
-      setPhoto(resizedBase64);
+      // 4. Universal Server Verification (AI Check + Resize)
+      // We send the blob (whether original or converted) to the server to verify content
+      setDebugMsg("Verifying with AI...");
+      
+      const formData = new FormData();
+      formData.append('file', imageBlob, 'photo.jpg'); // Ensure filename has extension
+      
+      const res = await axios.post('/api/convert', formData, {
+         headers: { 'Content-Type': 'multipart/form-data' }
+      });
 
-      setStep('form');
-      setDebugMsg(null);
+      if (res.data.success) {
+         setDebugMsg("Analysis complete.");
+         setPhoto(res.data.image); // Use the optimized/verified image from server
+         setAnalysis(res.data.analysis);
+
+         const result = res.data.analysis;
+         if (result && !result.isValid) {
+             setError(`❌ REJECTED: ${result.reason}`);
+             setIsBlocked(true);
+             setDebugMsg("AI check failed. Submission blocked.");
+             setStep('photo');
+             setIsProcessing(false);
+             return;
+         } else {
+             setIsBlocked(false);
+             setError(null);
+             const labels = result?.debug?.labels?.join(', ');
+             setDebugMsg(`Valid. AI: ${labels}`);
+         }
+         
+         setStep('form');
+      } else {
+         throw new Error("Server verification failed");
+      }
+
       setIsProcessing(false);
 
     } catch (err: any) {
