@@ -66,11 +66,23 @@ export function StatusBanner({ status, confidence, reportCount, officialWeather,
 export function VisualProof({ latestReport }: { latestReport: any }) {
   if (!latestReport?.photo_url) return null;
 
+  const getRelativeTime = (timestamp: number) => {
+    const diff = Date.now() - timestamp;
+    const mins = Math.floor(diff / 60000);
+    if (mins < 1) return 'just now';
+    if (mins < 60) return `${mins}m ago`;
+    const hours = Math.floor(mins / 60);
+    if (hours < 24) return `${hours}h ago`;
+    return 'long ago';
+  };
+
   return (
     <div className="relative group w-full mt-8 space-y-3">
       <div className="flex items-center justify-between px-1">
-        <div className="bg-zinc-900/80 backdrop-blur-sm text-zinc-300 text-[10px] font-bold px-2 py-0.5 rounded border border-zinc-700 uppercase tracking-widest shadow-sm">
-          Latest Visual Proof
+        <div className="bg-zinc-900/80 backdrop-blur-sm text-zinc-300 text-[10px] font-bold px-2 py-0.5 rounded border border-zinc-700 uppercase tracking-widest shadow-sm flex items-center gap-2">
+          <span>Latest Visual Proof</span>
+          <span className="w-1 h-1 bg-zinc-600 rounded-full" />
+          <span className="text-zinc-500 font-medium">{getRelativeTime(latestReport.timestamp)}</span>
         </div>
         {latestReport.confidence < 0.5 && (
            <div className="flex items-center gap-1 text-[10px] font-bold text-orange-500 uppercase tracking-widest">
