@@ -11,6 +11,7 @@ export async function getOfficialWeather() {
         longitude: BANZAI_LON,
         current: 'precipitation,rain,showers,weather_code',
         timezone: 'auto',
+        precipitation_unit: 'inch',
       },
     });
 
