@@ -13,26 +13,28 @@ export async function POST(request: Request) {
 
     // Geofence Validation
     const distance = calculateDistance(latitude, longitude, BANZAI_LAT, BANZAI_LON);
-    let confidence = 1.0;
+    let confidence = 0.0; // Start at 0
     let isRemote = false;
 
-    if (distance > GEOFENCE_RADIUS_MILES) {
-      confidence = 0.2; // Higher than before but still low
+    if (distance <= GEOFENCE_RADIUS_MILES) {
+      confidence += 0.7; // Major boost for being on-site
+    } else {
       isRemote = true;
+      confidence += 0.1; // Low base for remote reports
     }
 
-    // Boost confidence if photo is present
+    // Photo Boost (Required, so this is essentially a constant +0.3)
     if (photoData) {
       confidence += 0.3;
     }
     
     // Penalize for contradiction
     if (forceContradiction) {
-       confidence = 0.3; // Significantly lower confidence due to AI mismatch
+       confidence -= 0.4; // Deduct for mismatch instead of forcing fixed value
     }
     
-    // Cap confidence
-    confidence = Math.min(1.0, confidence);
+    // Clamp confidence between 0.1 and 1.0
+    confidence = Math.max(0.1, Math.min(1.0, confidence));
 
     // Postgres Insert
     await db.query(
