@@ -57,8 +57,8 @@ export async function POST(request: Request) {
       message: isRemote ? 'Report flagged as remote (low confidence).' : 'Report verified verified within geofence.' 
     });
 
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error submitting report:', error);
-    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
+    return NextResponse.json({ error: `Internal Server Error: ${error.message}` }, { status: 500 });
   }
 }

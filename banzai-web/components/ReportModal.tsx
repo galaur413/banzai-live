@@ -41,7 +41,7 @@ export function ReportModal({ onClose, onReportSuccess }: { onClose: () => void,
         setError("Unable to retrieve your location. Please enable location services.");
         setStep('geo');
       },
-      { enableHighAccuracy: true }
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
     );
   };
 
