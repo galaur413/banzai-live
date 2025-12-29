@@ -1,28 +1,22 @@
 import { NextResponse } from 'next/server';
 import db from '@/lib/db';
-import { getOfficialWeather } from '@/lib/weather';
 
 const REPORT_WINDOW_MS = 2 * 60 * 60 * 1000; // 2 hours
 
 export async function GET() {
   try {
-    // 1. Get Official Weather Sanity Check
-    const weather = await getOfficialWeather();
-    
-    // 2. Get Recent Reports
+    // 1. Get Recent Reports
     const now = Date.now();
     const since = now - REPORT_WINDOW_MS;
     
     const res = await db.query('SELECT * FROM reports WHERE timestamp > $1 ORDER BY timestamp DESC', [since]);
     const reports = res.rows as any[];
 
-    // 3. Calculate "Skateability" Score
+    // 2. Calculate "Skateability" Score
     let totalWeight = 0;
     let wetScore = 0;
     
     // Logic: 0 = Dry, 1 = Wet.
-    // If weighted average > 0.5, it's wet.
-    
     const statusValues: Record<string, number> = {
       'DRY': 0,
       'DAMP': 0.4,
@@ -32,8 +26,6 @@ export async function GET() {
 
     reports.forEach(report => {
       // Time Decay: Cubic decay to prioritize recent reports
-      // 15 mins ago = 0.82 weight
-      // 60 mins ago = 0.12 weight (vs 0.5 linear)
       const age = now - report.timestamp;
       const normalizedAge = Math.min(1, age / REPORT_WINDOW_MS);
       const decay = Math.pow(1 - normalizedAge, 3);
@@ -59,8 +51,6 @@ export async function GET() {
     let averageWetness = 0;
     if (totalWeight > 0) {
       averageWetness = wetScore / totalWeight;
-      // Heuristic confidence based on total weight (more reports = higher confidence)
-      // Cap at 95% purely from user reports.
       displayConfidence = Math.min(0.95, totalWeight / 3); 
     }
 
@@ -69,14 +59,8 @@ export async function GET() {
     else if (averageWetness < 0.6) finalStatus = 'DAMP';
     else finalStatus = 'SOAKED';
 
-    // Override with Official Weather if it's currently pouring
-    if (weather?.isRaining) {
-      finalStatus = 'SOAKED';
-      displayConfidence = 0.99; // Trust the weatherman if it's actively raining
-    }
-
     // Fallback if no data at all
-    if (totalWeight === 0 && !weather?.isRaining) {
+    if (totalWeight === 0) {
       finalStatus = 'UNKNOWN';
       displayConfidence = 0;
     }
@@ -85,7 +69,6 @@ export async function GET() {
       status: finalStatus,
       confidence: Math.round(displayConfidence * 100),
       reportCount: reports.length,
-      officialWeather: weather,
       latestReport: reports[0] || null
     });
 

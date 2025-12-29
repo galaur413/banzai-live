@@ -53,12 +53,6 @@ export function StatusBanner({ status, confidence, reportCount, officialWeather,
           </div>
         </div>
       </div>
-      
-      {officialWeather && (
-         <div className="text-[10px] text-center font-mono text-zinc-600 uppercase tracking-widest py-2">
-           Weather Station: {officialWeather.isRaining ? '🌧️ RAINING' : '☀️ NO RAIN'} • {officialWeather.precipitation} in
-         </div>
-      )}
     </div>
   );
 }
