@@ -37,7 +37,11 @@ export function StatusBanner({ status, confidence, reportCount, loading, latestR
   return (
     <div className="space-y-4">
       <div className={cn("w-full flex flex-col items-center justify-center py-10 rounded-3xl shadow-xl transition-colors duration-500 border-4 relative overflow-hidden", config.bg, config.border)}>
-        <h1 className={cn("text-6xl md:text-8xl font-black tracking-tighter italic text-center", config.text)}>
+        <h1 className={cn(
+          "font-black tracking-tighter italic text-center", 
+          config.text,
+          status === 'UNKNOWN' ? "text-4xl md:text-5xl" : "text-6xl md:text-8xl"
+        )}>
           {config.label}
         </h1>
         <p className={cn("text-xl md:text-2xl font-bold mt-2 uppercase tracking-tight opacity-90", config.text)}>
