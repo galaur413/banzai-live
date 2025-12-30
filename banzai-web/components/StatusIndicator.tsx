@@ -17,12 +17,7 @@ export function StatusBanner({ status, confidence, reportCount, loading, latestR
     );
   }
 
-  const isStale = latestReport && (Date.now() - latestReport.timestamp > 2 * 60 * 60 * 1000);
-
   const getStatusConfig = (status: string) => {
-    if (status === 'UNKNOWN' && isStale) {
-       return { bg: 'bg-zinc-900', border: 'border-zinc-800', text: 'text-zinc-500', label: 'STALE', sub: 'NEEDS FRESH EYES' };
-    }
     switch (status) {
       case 'DRY':
         return { bg: 'bg-emerald-500', border: 'border-emerald-400', text: 'text-emerald-950', label: 'BONE DRY', sub: 'GO SKATE!' };
@@ -42,11 +37,6 @@ export function StatusBanner({ status, confidence, reportCount, loading, latestR
   return (
     <div className="space-y-4">
       <div className={cn("w-full flex flex-col items-center justify-center py-10 rounded-3xl shadow-xl transition-colors duration-500 border-4 relative overflow-hidden", config.bg, config.border)}>
-        {isStale && (
-           <div className="absolute top-0 right-0 bg-orange-500 text-black text-[10px] font-black px-3 py-1 uppercase tracking-tighter rounded-bl-lg">
-             Stale
-           </div>
-        )}
         <h1 className={cn("text-6xl md:text-8xl font-black tracking-tighter italic text-center", config.text)}>
           {config.label}
         </h1>
@@ -70,8 +60,6 @@ export function StatusBanner({ status, confidence, reportCount, loading, latestR
 export function VisualProof({ latestReport }: { latestReport: any }) {
   if (!latestReport?.photo_url) return null;
 
-  const isStale = (Date.now() - latestReport.timestamp > 2 * 60 * 60 * 1000);
-
   const getRelativeTime = (timestamp: number) => {
     const diff = Date.now() - timestamp;
     const mins = Math.floor(diff / 60000);
@@ -85,14 +73,10 @@ export function VisualProof({ latestReport }: { latestReport: any }) {
   return (
     <div className="relative group w-full mt-8 space-y-3">
       <div className="flex items-center justify-between px-1">
-        <div className={cn(
-          "backdrop-blur-sm text-[10px] font-bold px-2 py-0.5 rounded border uppercase tracking-widest shadow-sm flex items-center gap-2",
-          isStale ? "bg-orange-500/10 text-orange-400 border-orange-500/20" : "bg-zinc-900/80 text-zinc-300 border-zinc-700"
-        )}>
+        <div className="bg-zinc-900/80 backdrop-blur-sm text-zinc-300 text-[10px] font-bold px-2 py-0.5 rounded border border-zinc-700 uppercase tracking-widest shadow-sm flex items-center gap-2">
           <span>Latest Visual Proof</span>
-          <span className={cn("w-1 h-1 rounded-full", isStale ? "bg-orange-500" : "bg-zinc-600")} />
-          <span>{getRelativeTime(latestReport.timestamp)}</span>
-          {isStale && <span className="ml-1 text-[8px] opacity-75">(STALE)</span>}
+          <span className="w-1 h-1 bg-zinc-600 rounded-full" />
+          <span className="text-zinc-500 font-medium">{getRelativeTime(latestReport.timestamp)}</span>
         </div>
         {latestReport.confidence < 0.5 && (
            <div className="flex items-center gap-1 text-[10px] font-bold text-orange-500 uppercase tracking-widest">
