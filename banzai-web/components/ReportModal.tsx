@@ -5,6 +5,7 @@ import { Loader2, MapPin, AlertTriangle, Droplets, Sun, CloudRain, Camera, Uploa
 import dynamic from 'next/dynamic';
 import axios from 'axios';
 import ExifReader from 'exifreader';
+import { calculateDistance, BANZAI_LAT, BANZAI_LON } from '@/lib/utils';
 
 // Dynamically import Map to prevent SSR issues
 const Map = dynamic(() => import('./Map'), { ssr: false });
@@ -32,7 +33,17 @@ export function ReportModal({ onClose, onReportSuccess }: { onClose: () => void,
     
     navigator.geolocation.getCurrentPosition(
       (position) => {
-        setCoords([position.coords.latitude, position.coords.longitude]);
+        const lat = position.coords.latitude;
+        const lon = position.coords.longitude;
+        const dist = calculateDistance(lat, lon, BANZAI_LAT, BANZAI_LON);
+        
+        if (dist > 1.0) {
+             setError(`You are too far away (${dist.toFixed(1)} miles). Must be within 1 mile.`);
+             setStep('geo');
+             return;
+        }
+
+        setCoords([lat, lon]);
         setStep('photo');
         setError(null);
       },

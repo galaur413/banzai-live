@@ -13,6 +13,14 @@ export async function POST(request: Request) {
 
     // Geofence Validation
     const distance = calculateDistance(latitude, longitude, BANZAI_LAT, BANZAI_LON);
+    
+    // HARD BLOCK: If > 1 mile, reject immediately
+    if (distance > 1.0) {
+      return NextResponse.json({ 
+        error: `You are too far away (${distance.toFixed(2)} miles). You must be within 1 mile of Banzai Pipeline to submit.` 
+      }, { status: 400 });
+    }
+
     let confidence = 0.0; // Start at 0
     let isRemote = false;
 
