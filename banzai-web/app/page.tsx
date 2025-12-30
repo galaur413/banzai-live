@@ -42,7 +42,7 @@ export default function Home() {
             Banzai <span className="text-white">Live</span>
           </h1>
           <p className="text-xs font-mono text-zinc-500 uppercase tracking-widest">
-            Haleiwa, HI • Live Conditions
+            Haleiwa, HI
           </p>
         </header>
 
