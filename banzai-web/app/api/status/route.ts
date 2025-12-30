@@ -59,12 +59,23 @@ export async function GET() {
     }
 
     // Determine Status Label
-    if (averageWetness < 0.2) finalStatus = 'DRY';
-    else if (averageWetness < 0.6) finalStatus = 'DAMP';
-    else finalStatus = 'SOAKED';
+    if (totalWeight > 0) {
+      if (averageWetness < 0.2) finalStatus = 'DRY';
+      else if (averageWetness < 0.6) finalStatus = 'DAMP';
+      else finalStatus = 'SOAKED';
+    }
 
-    // Fallback if no data at all
-    if (totalWeight === 0) {
+    // Fallback if no recent data, check for stale data
+    let isStale = false;
+    if (totalWeight === 0 && latestReport) {
+       const val = statusValues[latestReport.status] ?? 0.5;
+       if (val < 0.2) finalStatus = 'DRY';
+       else if (val < 0.6) finalStatus = 'DAMP';
+       else finalStatus = 'SOAKED';
+       
+       displayConfidence = 0.05; // 5% confidence for stale data
+       isStale = true;
+    } else if (totalWeight === 0) {
       finalStatus = 'UNKNOWN';
       displayConfidence = 0;
     }
@@ -73,7 +84,8 @@ export async function GET() {
       status: finalStatus,
       confidence: Math.round(displayConfidence * 100),
       reportCount: reports.length,
-      latestReport: latestReport
+      latestReport: latestReport,
+      isStale
     });
 
   } catch (error) {

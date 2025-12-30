@@ -52,6 +52,7 @@ export default function Home() {
           reportCount={data?.reportCount || 0}
           loading={loading}
           latestReport={data?.latestReport}
+          isStale={data?.isStale}
         />
 
         <button 
