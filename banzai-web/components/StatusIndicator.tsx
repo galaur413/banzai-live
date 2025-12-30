@@ -28,7 +28,7 @@ export function StatusBanner({ status, confidence, reportCount, loading, latestR
       case 'PUDDLES':
         return { bg: 'bg-rose-600', border: 'border-rose-500', text: 'text-white', label: 'SOAKED', sub: 'DONT BOTHER' };
       default:
-        return { bg: 'bg-zinc-800', border: 'border-zinc-700', text: 'text-zinc-300', label: 'NO DATA', sub: 'BE THE FIRST TO REPORT' };
+        return { bg: 'bg-zinc-800', border: 'border-zinc-700', text: 'text-zinc-300', label: 'NO RECENT REPORTS', sub: 'BE THE FIRST TO UPDATE' };
     }
   };
 
