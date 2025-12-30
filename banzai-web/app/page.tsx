@@ -65,7 +65,7 @@ export default function Home() {
         <VisualProof latestReport={data?.latestReport} />
 
         <footer className="text-center text-zinc-700 text-[10px] uppercase tracking-[0.2em] py-8 font-mono">
-          <p>Community driven. Don't be a kook.</p>
+          <p>Community driven.</p>
         </footer>
       </div>
 
