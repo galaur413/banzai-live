@@ -214,10 +214,10 @@ export function ReportModal({ onClose, onReportSuccess }: { onClose: () => void,
 
   const handleStatusSelect = (status: string) => {
     // Check for contradictions
-    // If Status is WET/DAMP/PUDDLES but AI says DRY (isWetDetected = false)
+    // If Status is WET/RAINING/PUDDLES but AI says DRY (isWetDetected = false)
     // OR Status is DRY but AI says WET (isWetDetected = true)
     
-    const isWetStatus = ['WET', 'DAMP', 'PUDDLES'].includes(status);
+    const isWetStatus = ['WET', 'RAINING', 'PUDDLES'].includes(status);
     const aiSaysWet = analysis?.isWetDetected === true;
 
     // Contradiction detected?
@@ -384,11 +384,11 @@ export function ReportModal({ onClose, onReportSuccess }: { onClose: () => void,
               
               <button 
                 disabled={isBlocked}
-                onClick={() => handleStatusSelect('DAMP')} 
+                onClick={() => handleStatusSelect('RAINING')} 
                 className="flex flex-col items-center p-4 bg-zinc-800 hover:bg-yellow-900/30 border border-zinc-700 hover:border-yellow-500 rounded-xl transition-all group disabled:opacity-30 disabled:cursor-not-allowed"
               >
                 <Droplets className="text-yellow-500 mb-2 group-hover:scale-110 transition-transform" />
-                <span className="font-bold text-yellow-400 text-xs">DAMP</span>
+                <span className="font-bold text-yellow-400 text-xs">RAINING</span>
               </button>
               
               <button 

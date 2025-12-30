@@ -23,44 +23,14 @@ export async function GET() {
     // Logic: 0 = Dry, 1 = Wet.
     const statusValues: Record<string, number> = {
       'DRY': 0,
-      'DAMP': 0.4,
+      'RAINING': 0.4,
       'WET': 0.8,
       'PUDDLES': 1.0
     };
-
-    reports.forEach(report => {
-      // Time Decay: Cubic decay to prioritize recent reports
-      const age = now - report.timestamp;
-      const normalizedAge = Math.min(1, age / REPORT_WINDOW_MS);
-      const decay = Math.pow(1 - normalizedAge, 3);
-      
-      let weight = report.confidence * decay;
-      
-      let val = statusValues[report.status] ?? 0.5;
-
-      // AI OVERRIDE: If AI detected wetness, boost the wetness value and weight
-      if (report.ai_wet_detected === 1) {
-        val = Math.max(val, 0.9); // Force high wetness if AI saw puddles
-        weight *= 1.5; // Trust AI-verified wetness more
-      }
-      
-      wetScore += val * weight;
-      totalWeight += weight;
-    });
-
-    let finalStatus = 'UNKNOWN';
-    let displayConfidence = 0;
-
-    // Normalize score
-    let averageWetness = 0;
-    if (totalWeight > 0) {
-      averageWetness = wetScore / totalWeight;
-      displayConfidence = Math.min(0.95, totalWeight / 3); 
-    }
-
+---
     // Determine Status Label
     if (averageWetness < 0.2) finalStatus = 'DRY';
-    else if (averageWetness < 0.6) finalStatus = 'DAMP';
+    else if (averageWetness < 0.6) finalStatus = 'RAINING';
     else finalStatus = 'SOAKED';
 
     // Fallback if no data at all

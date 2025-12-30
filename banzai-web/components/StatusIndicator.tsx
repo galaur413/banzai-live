@@ -21,8 +21,8 @@ export function StatusBanner({ status, confidence, reportCount, loading, latestR
     switch (status) {
       case 'DRY':
         return { bg: 'bg-emerald-500', border: 'border-emerald-400', text: 'text-emerald-950', label: 'BONE DRY', sub: 'GO SKATE!' };
-      case 'DAMP':
-        return { bg: 'bg-yellow-400', border: 'border-yellow-300', text: 'text-yellow-950', label: 'DAMP', sub: 'WATCH THE CORNERS' };
+      case 'RAINING':
+        return { bg: 'bg-yellow-400', border: 'border-yellow-300', text: 'text-yellow-950', label: 'RAINING', sub: 'STAY INSIDE' };
       case 'SOAKED':
       case 'WET':
       case 'PUDDLES':
