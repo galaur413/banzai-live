@@ -64,7 +64,13 @@ export default function Home() {
 
         <VisualProof latestReport={data?.latestReport} />
 
-        <footer className="text-center text-zinc-700 text-[10px] uppercase tracking-[0.2em] py-8 font-mono">
+        <footer className="text-center text-zinc-700 text-[10px] uppercase tracking-[0.2em] py-8 font-mono space-y-4">
+          <div className="space-y-1">
+            <p>Questions, issues, or ideas?</p>
+            <a href="mailto:hello@banzailive.com" className="text-zinc-500 hover:text-zinc-300 transition-colors lowercase font-bold">
+              hello@banzailive.com
+            </a>
+          </div>
           <p>Community driven.</p>
         </footer>
       </div>
