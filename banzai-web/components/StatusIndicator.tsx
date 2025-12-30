@@ -44,14 +44,16 @@ export function StatusBanner({ status, confidence, reportCount, loading, latestR
           {config.sub}
         </p>
 
-        <div className={cn("mt-6 flex gap-3 text-[10px] font-mono font-bold uppercase tracking-wider opacity-75", config.text)}>
-          <div className="bg-black/10 px-3 py-1 rounded-full border border-black/5">
-            Confidence: {confidence}%
+        {reportCount > 0 && (
+          <div className={cn("mt-6 flex gap-3 text-[10px] font-mono font-bold uppercase tracking-wider opacity-75", config.text)}>
+            <div className="bg-black/10 px-3 py-1 rounded-full border border-black/5">
+              Confidence: {confidence}%
+            </div>
+            <div className="bg-black/10 px-3 py-1 rounded-full border border-black/5">
+              Reports: {reportCount}
+            </div>
           </div>
-          <div className="bg-black/10 px-3 py-1 rounded-full border border-black/5">
-            Reports: {reportCount}
-          </div>
-        </div>
+        )}
       </div>
     </div>
   );
