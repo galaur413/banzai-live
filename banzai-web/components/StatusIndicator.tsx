@@ -6,10 +6,9 @@ interface StatusBannerProps {
   reportCount: number;
   loading: boolean;
   latestReport: any;
-  isStale?: boolean;
 }
 
-export function StatusBanner({ status, confidence, reportCount, loading, latestReport, isStale }: StatusBannerProps) {
+export function StatusBanner({ status, confidence, reportCount, loading, latestReport }: StatusBannerProps) {
   if (loading) {
     return (
       <div className="w-full h-64 flex items-center justify-center bg-zinc-900 rounded-3xl animate-pulse">
@@ -17,16 +16,6 @@ export function StatusBanner({ status, confidence, reportCount, loading, latestR
       </div>
     );
   }
-
-  const getRelativeTime = (timestamp: number) => {
-    const diff = Date.now() - timestamp;
-    const mins = Math.floor(diff / 60000);
-    if (mins < 1) return 'just now';
-    if (mins < 60) return `${mins}m ago`;
-    const hours = Math.floor(mins / 60);
-    if (hours < 24) return `${hours}h ago`;
-    return `${Math.floor(hours / 24)}d ago`;
-  };
 
   const getStatusConfig = (status: string) => {
     switch (status) {
@@ -45,20 +34,9 @@ export function StatusBanner({ status, confidence, reportCount, loading, latestR
 
   const config = getStatusConfig(status);
 
-  if (isStale && latestReport) {
-    config.sub = `REPORTED ${getRelativeTime(latestReport.timestamp)}`;
-    // Optional: Desaturate or darken for stale data?
-    // keeping color for now as requested "That data should also be there"
-  }
-
   return (
     <div className="space-y-4">
       <div className={cn("w-full flex flex-col items-center justify-center py-10 rounded-3xl shadow-xl transition-colors duration-500 border-4 relative overflow-hidden", config.bg, config.border)}>
-        {isStale && (
-           <div className="absolute top-0 inset-x-0 bg-black/20 text-center py-1">
-             <span className="text-[10px] font-black uppercase tracking-widest text-white/80">Stale Data</span>
-           </div>
-        )}
         <h1 className={cn("text-6xl md:text-8xl font-black tracking-tighter italic text-center", config.text)}>
           {config.label}
         </h1>
