@@ -50,8 +50,8 @@ export default function Home() {
           status={data?.status || 'UNKNOWN'} 
           confidence={data?.confidence || 0}
           reportCount={data?.reportCount || 0}
-          officialWeather={data?.officialWeather}
           loading={loading}
+          latestReport={data?.latestReport}
         />
 
         <button 

@@ -12,6 +12,10 @@ export async function GET() {
     const res = await db.query('SELECT * FROM reports WHERE timestamp > $1 ORDER BY timestamp DESC', [since]);
     const reports = res.rows as any[];
 
+    // 1.5 Get the single latest report regardless of time (for stale visual proof)
+    const latestRes = await db.query('SELECT * FROM reports ORDER BY timestamp DESC LIMIT 1');
+    const latestReport = latestRes.rows[0] || null;
+
     // 2. Calculate "Skateability" Score
     let totalWeight = 0;
     let wetScore = 0;
@@ -69,7 +73,7 @@ export async function GET() {
       status: finalStatus,
       confidence: Math.round(displayConfidence * 100),
       reportCount: reports.length,
-      latestReport: reports[0] || null
+      latestReport: latestReport
     });
 
   } catch (error) {
