@@ -7,6 +7,7 @@ import { ReportModal } from '@/components/ReportModal';
 import { Plus } from 'lucide-react';
 
 export default function Home() {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);

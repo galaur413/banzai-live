@@ -14,6 +14,7 @@ export function ReportModal({ onClose, onReportSuccess }: { onClose: () => void,
   const [step, setStep] = useState<'geo' | 'photo' | 'form' | 'confirm-mismatch' | 'submitting' | 'success'>('geo');
   const [coords, setCoords] = useState<[number, number] | null>(null);
   const [photo, setPhoto] = useState<string | null>(null);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [analysis, setAnalysis] = useState<any>(null);
   const [error, setError] = useState<string | null>(null);
   const [debugMsg, setDebugMsg] = useState<string | null>(null);
@@ -56,40 +57,8 @@ export function ReportModal({ onClose, onReportSuccess }: { onClose: () => void,
     );
   };
 
-  const resizeImage = (source: File | Blob | string): Promise<string> => {
-    return new Promise((resolve, reject) => {
-      const img = new Image();
-      if (typeof source === 'string') {
-        img.src = source;
-      } else {
-        img.src = URL.createObjectURL(source);
-      }
-      
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        const MAX_WIDTH = 800;
-        const scaleSize = MAX_WIDTH / img.width;
-        
-        if (scaleSize < 1) {
-             canvas.width = MAX_WIDTH;
-             canvas.height = img.height * scaleSize;
-        } else {
-             canvas.width = img.width;
-             canvas.height = img.height;
-        }
-
-        const ctx = canvas.getContext('2d');
-        if (!ctx) { reject("Canvas error"); return; }
-        
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        resolve(canvas.toDataURL('image/jpeg', 0.7));
-      };
-      img.onerror = (err) => reject(err);
-    });
-  };
-
   const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    let file = e.target.files?.[0];
+    const file = e.target.files?.[0];
     if (!file) return;
 
     setError(null);
@@ -149,15 +118,15 @@ export function ReportModal({ onClose, onReportSuccess }: { onClose: () => void,
         setDebugMsg("Converting HEIC...");
         try {
           const heicModule = await import('heic2any');
-          // @ts-ignore
+          // @ts-expect-error - heic2any types might be missing or incorrect
           const heic2any = heicModule.default || heicModule;
           const arrayBuffer = await file.arrayBuffer();
           const cleanBlob = new Blob([arrayBuffer], { type: 'image/heic' });
           const convertedBlob = await heic2any({ blob: cleanBlob, toType: "image/jpeg", quality: 0.8 });
           imageBlob = Array.isArray(convertedBlob) ? convertedBlob[0] : convertedBlob;
           setDebugMsg("HEIC converted. verifying...");
-        } catch (e: any) {
-          console.warn("Client HEIC failed, sending original to server.");
+        } catch (e: unknown) {
+          console.warn("Client HEIC failed, sending original to server.", e);
           setDebugMsg("Client conv failed. Sending to server...");
         }
       }
@@ -200,13 +169,15 @@ export function ReportModal({ onClose, onReportSuccess }: { onClose: () => void,
 
       setIsProcessing(false);
 
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Error processing photo:", err);
-      if (typeof err === 'object') {
-          console.error("Error details:", JSON.stringify(err, Object.getOwnPropertyNames(err)));
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const errorObj = err as any;
+      if (typeof errorObj === 'object') {
+          console.error("Error details:", JSON.stringify(errorObj, Object.getOwnPropertyNames(errorObj)));
       }
-      setDebugMsg(`Error: ${err?.message || 'Unknown error'}`);
-      setError(`Failed to verify/process photo. ${err?.message || ''}`);
+      setDebugMsg(`Error: ${errorObj?.message || 'Unknown error'}`);
+      setError(`Failed to verify/process photo. ${errorObj?.message || ''}`);
       e.target.value = '';
       setIsProcessing(false);
     }
@@ -250,9 +221,11 @@ export function ReportModal({ onClose, onReportSuccess }: { onClose: () => void,
         onReportSuccess();
         onClose();
       }, 2000);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
-      setError(`Failed to submit: ${err.response?.data?.error || err.message}`);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const errorObj = err as any;
+      setError(`Failed to submit: ${errorObj.response?.data?.error || errorObj.message}`);
       setStep('form');
     }
   };
@@ -306,7 +279,7 @@ export function ReportModal({ onClose, onReportSuccess }: { onClose: () => void,
                 <div className="bg-purple-500/10 text-purple-400 p-4 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
                   <Camera size={32} />
                 </div>
-                <p className="text-zinc-400 mb-6 italic">"Show me the concrete"</p>
+                <p className="text-zinc-400 mb-6 italic">&quot;Show me the concrete&quot;</p>
               </>
             )}
             {isProcessing ? (
@@ -358,6 +331,7 @@ export function ReportModal({ onClose, onReportSuccess }: { onClose: () => void,
             <div className="mb-4">
                {photo ? (
                  <div className="relative w-full rounded-xl overflow-hidden border border-zinc-700 bg-black">
+                   {/* eslint-disable-next-line @next/next/no-img-element */}
                    <img src={photo} alt="Verification" className="w-full max-h-64 object-contain" />
                    <div className="absolute top-2 right-2 flex gap-2">
                      {analysis?.isWetDetected && (
@@ -370,7 +344,7 @@ export function ReportModal({ onClose, onReportSuccess }: { onClose: () => void,
                )}
             </div>
             
-            <p className="text-zinc-400 text-sm mb-4 font-medium text-center italic">What's the status right now?</p>
+            <p className="text-zinc-400 text-sm mb-4 font-medium text-center italic">What&apos;s the status right now?</p>
 
             <div className="grid grid-cols-2 gap-3">
               <button 

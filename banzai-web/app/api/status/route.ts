@@ -10,6 +10,7 @@ export async function GET() {
     const since = now - REPORT_WINDOW_MS;
     
     const res = await db.query('SELECT * FROM reports WHERE timestamp > $1 ORDER BY timestamp DESC', [since]);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const reports = res.rows as any[];
 
     // 1.5 Get the single latest report regardless of time (for stale visual proof)

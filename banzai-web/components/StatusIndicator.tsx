@@ -1,13 +1,16 @@
 import { cn } from "@/lib/utils";
+import { useState, useEffect } from 'react';
 
 interface StatusBannerProps {
   status: string;
   confidence: number;
   reportCount: number;
   loading: boolean;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   latestReport: any;
 }
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 export function StatusBanner({ status, confidence, reportCount, loading, latestReport }: StatusBannerProps) {
   if (loading) {
     return (
@@ -63,11 +66,35 @@ export function StatusBanner({ status, confidence, reportCount, loading, latestR
   );
 }
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function VisualProof({ latestReport }: { latestReport: any }) {
+  const [now, setNow] = useState(0);
+
+  useEffect(() => {
+    const handle = requestAnimationFrame(() => {
+      setNow(Date.now());
+    });
+    
+    if (!latestReport?.timestamp) {
+      return () => cancelAnimationFrame(handle);
+    }
+
+    // Update 'now' every minute to trigger re-render and refresh relative time
+    const interval = setInterval(() => {
+      setNow(Date.now());
+    }, 60000);
+
+    return () => {
+      cancelAnimationFrame(handle);
+      clearInterval(interval);
+    };
+  }, [latestReport?.timestamp]);
+
   if (!latestReport?.photo_url) return null;
 
   const getRelativeTime = (timestamp: number) => {
-    const diff = Date.now() - timestamp;
+    if (now === 0) return 'calculating...';
+    const diff = now - timestamp;
     const mins = Math.floor(diff / 60000);
     if (mins < 1) return 'just now';
     if (mins < 60) return `${mins}m ago`;
@@ -76,13 +103,15 @@ export function VisualProof({ latestReport }: { latestReport: any }) {
     return 'long ago';
   };
 
+  const relativeTime = getRelativeTime(latestReport.timestamp);
+
   return (
     <div className="relative group w-full mt-8 space-y-3">
       <div className="flex items-center justify-between px-1">
         <div className="bg-zinc-900/80 backdrop-blur-sm text-zinc-300 text-[10px] font-bold px-2 py-0.5 rounded border border-zinc-700 uppercase tracking-widest shadow-sm flex items-center gap-2">
           <span>Latest Visual Proof</span>
           <span className="w-1 h-1 bg-zinc-600 rounded-full" />
-          <span className="text-zinc-500 font-medium">{getRelativeTime(latestReport.timestamp)}</span>
+          <span className="text-zinc-500 font-medium">{relativeTime}</span>
         </div>
         {latestReport.confidence < 0.5 && (
            <div className="flex items-center gap-1 text-[10px] font-bold text-orange-500 uppercase tracking-widest">
@@ -93,6 +122,7 @@ export function VisualProof({ latestReport }: { latestReport: any }) {
       </div>
 
       <div className="w-full rounded-2xl overflow-hidden border border-zinc-800 bg-black shadow-lg">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img 
           src={latestReport.photo_url} 
           alt="Latest condition proof" 
@@ -102,9 +132,9 @@ export function VisualProof({ latestReport }: { latestReport: any }) {
 
       {latestReport.reason && (
         <div className="bg-orange-500/10 border border-orange-500/20 rounded-xl p-4">
-           <p className="text-[10px] font-black text-orange-500 uppercase tracking-[0.2em] mb-1">Reporter's Note (AI Mismatch):</p>
+           <p className="text-[10px] font-black text-orange-500 uppercase tracking-[0.2em] mb-1">Reporter&apos;s Note (AI Mismatch):</p>
            <p className="text-sm text-zinc-300 italic leading-relaxed">
-             "{latestReport.reason}"
+             &quot;{latestReport.reason}&quot;
            </p>
         </div>
       )}

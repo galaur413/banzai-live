@@ -24,7 +24,21 @@ const initDb = async () => {
         ai_wet_detected INTEGER DEFAULT 0,
         ai_labels TEXT,
         reason TEXT
-      )
+      );
+
+      -- Enable RLS
+      ALTER TABLE reports ENABLE ROW LEVEL SECURITY;
+
+      -- Create policy to allow anyone to read reports
+      DO $$
+      BEGIN
+        IF NOT EXISTS (
+          SELECT 1 FROM pg_policies WHERE tablename = 'reports' AND policyname = 'Allow public read access'
+        ) THEN
+          CREATE POLICY "Allow public read access" ON reports FOR SELECT USING (true);
+        END IF;
+      END
+      $$;
     `);
     
     // Check/Migrate Columns if needed (Postgres specific)

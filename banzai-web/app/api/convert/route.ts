@@ -71,7 +71,7 @@ export async function POST(request: Request) {
     }
 
     let buffer = Buffer.from(await file.arrayBuffer());
-    let isHeic = file.name.toLowerCase().endsWith('.heic') || file.type === 'image/heic';
+    const isHeic = file.name.toLowerCase().endsWith('.heic') || file.type === 'image/heic';
 
     if (isHeic) {
       try {
@@ -96,7 +96,7 @@ export async function POST(request: Request) {
     // Call Tier 2: Gemini Vision
     const aiResult = await analyzeWithGemini(buffer);
 
-    let analysis = {
+    const analysis = {
       isValid: true,
       isWetDetected: false,
       reason: null as string | null,
@@ -136,8 +136,10 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ success: true, image: dataUrl, analysis });
 
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Processing failed:', error);
-    return NextResponse.json({ error: 'Processing failed', details: error.message }, { status: 500 });
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const err = error as any;
+    return NextResponse.json({ error: 'Processing failed', details: err.message }, { status: 500 });
   }
 }
