@@ -118,7 +118,6 @@ export function ReportModal({ onClose, onReportSuccess }: { onClose: () => void,
         setDebugMsg("Converting HEIC...");
         try {
           const heicModule = await import('heic2any');
-          // @ts-expect-error - heic2any types might be missing or incorrect
           const heic2any = heicModule.default || heicModule;
           const arrayBuffer = await file.arrayBuffer();
           const cleanBlob = new Blob([arrayBuffer], { type: 'image/heic' });
