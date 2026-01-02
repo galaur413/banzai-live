@@ -6,6 +6,7 @@ import dynamic from 'next/dynamic';
 import axios from 'axios';
 import ExifReader from 'exifreader';
 import { calculateDistance, BANZAI_LAT, BANZAI_LON } from '@/lib/utils';
+import { resizeImage } from '@/lib/image';
 
 // Dynamically import Map to prevent SSR issues
 const Map = dynamic(() => import('./Map'), { ssr: false });
@@ -128,6 +129,15 @@ export function ReportModal({ onClose, onReportSuccess }: { onClose: () => void,
           console.warn("Client HEIC failed, sending original to server.", e);
           setDebugMsg("Client conv failed. Sending to server...");
         }
+      }
+
+      // 3.5 Client-Side Optimization (Resize to avoid 413)
+      // Compress to max 1600px width/height and JPEG 0.8 quality
+      try {
+         setDebugMsg("Optimizing image...");
+         imageBlob = await resizeImage(imageBlob);
+      } catch (e) {
+         console.warn("Client resize failed, using original.", e);
       }
 
       // 4. Universal Server Verification (AI Check + Resize)
